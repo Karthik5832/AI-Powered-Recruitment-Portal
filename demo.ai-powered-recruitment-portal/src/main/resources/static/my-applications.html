@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Applications</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>My Applications</h1></header>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="my-applications.html">My Applications</a>
+</nav>
+<div class="container">
+  <label>Candidate ID:</label><br>
+  <input type="number" id="candidateId"><br><br>
+  <button onclick="loadMyApplications()">View</button>
+</div>
+<div class="container" id="myApps"></div>
+
+<script>
+async function loadMyApplications(){
+  let candidateId = document.getElementById("candidateId").value;
+  let res = await fetch(`http://localhost:8081/api/applications/candidate/${candidateId}`);
+  if(res.ok){
+    let apps = await res.json();
+    let html = apps.map(a => `
+      <div class="card">
+        <p><b>Job ID:</b> ${a.jobId}</p>
+        <p><b>AI Score:</b> ${a.aiScore}</p>
+        <p><b>Eligibility:</b> ${a.eligibility}</p>
+        <p><a href="${a.resumePath}" target="_blank">View Resume</a></p>
+      </div>
+    `).join("");
+    document.getElementById("myApps").innerHTML = html;
+  }
+}
+</script>
+</body>
+</html>

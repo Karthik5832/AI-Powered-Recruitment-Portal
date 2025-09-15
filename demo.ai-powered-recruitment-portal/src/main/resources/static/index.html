@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Recruitment Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f9; }
+    header { background: #2563eb; color: white; padding: 15px; text-align: center; }
+    nav { background: #1e40af; padding: 10px; text-align: center; }
+    nav a { color: white; margin: 0 12px; text-decoration: none; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+    .welcome-box, .cta-section {
+      background: white; padding: 20px; border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 30px auto; text-align: center;
+    }
+    .welcome-box { max-width: 700px; }
+    .cta-row { display: flex; justify-content: center; gap: 20px; max-width: 900px; margin: 30px auto; }
+    .cta-section { flex: 1; }
+    .cta-section h2 { color: #2563eb; }
+    .cta-section a {
+      display: inline-block; background: #2563eb; color: white; padding: 10px 18px;
+      border-radius: 6px; text-decoration: none; margin: 5px;
+    }
+    .cta-section a:hover { background: #1e40af; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    table th, table td { border: 1px solid #ddd; padding: 8px; }
+    table th { background: #2563eb; color: white; }
+    button { padding: 5px 10px; margin: 2px; border: none; border-radius: 4px; cursor: pointer; }
+    button.accept { background: #22c55e; color: white; }
+    button.reject { background: #ef4444; color: white; }
+    @media (max-width: 768px) { .cta-row { flex-direction: column; } }
+  </style>
+</head>
+<body>
+
+<header><h1>Recruitment Portal</h1></header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="jobs.html">View Jobs</a>
+  <a href="applications.html">View Applications</a>
+  <a href="aboutUs.html">About Us</a>
+</nav>
+
+<!-- ✅ First Row: Welcome -->
+<div class="welcome-box">
+  <h2>Welcome to the Recruitment Portal</h2>
+  <p>Use this portal to:</p>
+  <ul style="list-style:none; padding:0;">
+    <li><b>Candidates:</b> Register, view jobs, apply with resume, and view applications.</li>
+    <li><b>HR:</b> Register, post jobs,view resume and applicants with AI scores.</li>
+  </ul>
+</div>
+
+<!-- ✅ Second Row: Post Job + Apply -->
+<div class="cta-row">
+  <div class="cta-section">
+    <h2>Post a Job</h2>
+    <p>HR/Admin can post new job openings and find the best candidates.</p>
+    <a href="postjob.html">Post Job</a>
+  </div>
+  <div class="cta-section">
+    <h2>Ready to Apply for Jobs?</h2>
+    <p>Find your dream job and upload your resume today.</p>
+    <a href="apply.html">Apply Now</a>
+  </div>
+</div>
+
+<!-- ✅ Third Row: HR Dashboard -->
+<!-- ✅ Third Row: HR Dashboard -->
+<div class="cta-section" style="max-width: 600px; margin: 30px auto;">
+  <h2>HR Dashboard</h2>
+  <p>Manage jobs and review candidate applications.</p>
+  <a href="jobs.html">List of Jobs</a>
+  <a href="hr-applications.html">View Applications</a>
+</div>
+
+
+<!-- ✅ Fourth Row: Register Section -->
+<div class="cta-section" style="max-width: 600px;">
+  <h2>Join the Portal</h2>
+  <p>Select your role and register to get started.</p>
+  <a href="register.html?role=candidate">Register as Candidate</a>
+  <a href="register.html?role=hr">Register as HR</a>
+</div>
+
+<script>
+  // ✅ Fetch jobs
+  async function loadJobs() {
+    try {
+      const response = await fetch("http://localhost:8080/api/jobs");
+      const jobs = await response.json();
+      const tbody = document.querySelector("#jobsTable tbody");
+      tbody.innerHTML = "";
+      jobs.forEach(job => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${job.id}</td>
+          <td>${job.title}</td>
+          <td>${job.location}</td>
+          <td>${job.postedBy ?? "HR"}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    } catch (error) {
+      console.error("Error loading jobs:", error);
+    }
+  }
+
+  // ✅ Fetch applications
+  async function loadApplications() {
+    try {
+      const response = await fetch("http://localhost:8080/api/applications");
+      const applications = await response.json();
+      const tbody = document.querySelector("#applicationsTable tbody");
+      tbody.innerHTML = "";
+      applications.forEach(app => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${app.id}</td>
+          <td>${app.candidateId}</td>
+          <td>${app.jobId}</td>
+          <td>${app.aiScore ?? "N/A"}</td>
+          <td>${app.status ?? "Pending"}</td>
+          <td>
+            <button class="accept" onclick="updateStatus(${app.id}, 'Accepted')">Accept</button>
+            <button class="reject" onclick="updateStatus(${app.id}, 'Rejected')">Reject</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    } catch (error) {
+      console.error("Error loading applications:", error);
+    }
+  }
+
+  // ✅ Update application status
+  async function updateStatus(id, status) {
+    try {
+      await fetch(`http://localhost:8080/api/applications/${id}/status`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      alert(`Application ${id} marked as ${status}`);
+      loadApplications();
+    } catch (error) {
+      console.error("Error updating status:", error);
+    }
+  }
+
+  // Load data on page load
+  window.onload = () => {
+    loadJobs();
+    loadApplications();
+  };
+</script>
+
+</body>
+</html>

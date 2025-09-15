@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Post Job</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Post Job</h1></header>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="postjob.html">Post Job</a>
+  <a href="applications.html">View Applications</a>
+</nav>
+<div class="container">
+  <form id="jobForm">
+    <label>Title:</label><br>
+    <input type="text" id="title" required><br><br>
+
+    <label>Description:</label><br>
+    <textarea id="description" required></textarea><br><br>
+
+    <label>Required Skills (comma separated):</label><br>
+    <input type="text" id="skills" required><br><br>
+
+    <label>Minimum Experience (years):</label><br>
+    <input type="number" id="minExp" required><br><br>
+
+    <button type="submit">Post Job</button>
+  </form>
+</div>
+
+<script>
+document.getElementById("jobForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  let data = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    requiredSkills: document.getElementById("skills").value.split(",").map(s => s.trim()),
+    minExperience: parseInt(document.getElementById("minExp").value)
+  };
+
+  let res = await fetch("http://localhost:8081/api/jobs", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+
+  alert(res.ok ? "Job posted!" : "Error posting job");
+});
+</script>
+</body>
+</html>

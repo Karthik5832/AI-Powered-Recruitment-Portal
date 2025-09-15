@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Available Jobs</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Available Jobs</h1></header>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="jobs.html">View Jobs</a>
+  <a href="apply.html">Apply</a>
+</nav>
+<div class="container" id="jobList"></div>
+
+<script>
+async function loadJobs(){
+  let res = await fetch("http://localhost:8081/api/jobs");
+  if(res.ok){
+    let jobs = await res.json();
+    let html = jobs.map(j => `
+      <div class="card">
+        <h3>${j.title}</h3>
+        <p>${j.description}</p>
+        <p><b>Skills:</b> ${j.requiredSkills}</p>
+        <p><b>Experience:</b> ${j.minExperience} years</p>
+        <p><b>ID:</b> ${j.id}</p>
+      </div>
+    `).join("");
+    document.getElementById("jobList").innerHTML = html;
+  }
+}
+loadJobs();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="logo">Recruitment Portal</div>
+    
+  </div>
+  <div class="nav-right">
+    <a href="index.html">Dashboard</a>
+    <a href="jobs.html">Jobs</a>
+    <a href="apply.html">Apply</a>
+    <a href="register.html">Register</a>
+  </div>
+</nav>
+
+<script>
+  // optional search behavior (simple client-side filter)
+  document.getElementById('searchBtn')?.addEventListener('click', () => {
+    const q = document.getElementById('globalSearch').value.trim();
+    if (!q) return window.location = 'jobs.html';
+    // simply go to jobs page and attach query param
+    window.location = 'jobs.html?q=' + encodeURIComponent(q);
+  });
+</script>
+
+
+</body>
+</html>

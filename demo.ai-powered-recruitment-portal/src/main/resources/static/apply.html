@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apply for a Job</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7faff;
+      --panel: #ffffff;
+      --panel-2: #ffffff;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #5a6a85;
+      --accent: #1976d2;
+      --accent-2: #1565c0;
+      --ok: #2e7d32;
+      --warn: #ed6c02;
+      --err: #d32f2f;
+      --border: #c4d7f2;
+      --radius: 14px;
+      --gap: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+    }
+    header {
+      position: sticky; top: 0; z-index: 5;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px; display: flex; align-items: center; gap: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .brand { font-weight: 700; letter-spacing: .3px; font-size: 20px; color: var(--accent); }
+    nav a {
+      color: var(--muted); text-decoration: none; margin-right: 14px;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid transparent;
+    }
+    nav a:hover { color: var(--accent); border-color: var(--border); background: #f0f6ff; }
+    .container {
+      display: grid; grid-template-columns: 320px 1fr 360px; gap: var(--gap);
+      padding: 20px; min-height: calc(100vh - 64px);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    }
+    h2 { margin: 0 0 12px 0; font-size: 18px; color: var(--accent); }
+    .list { display: grid; gap: 10px; max-height: 60vh; overflow: auto; }
+    .item {
+      padding: 10px; background: white; border: 1px solid var(--border);
+      border-radius: 12px; cursor: pointer; transition: transform .08s ease, border-color .15s ease;
+    }
+    .item:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .item small { color: var(--muted); }
+    .muted { color: var(--muted); }
+    .form { display: grid; gap: 14px; }
+    label { font-size: 13px; color: var(--muted); }
+    input[type="text"], input[type="number"], input[type="file"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: white; color: var(--text); border: 1px solid var(--border);
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, input[type="file"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--accent); background: linear-gradient(180deg,#2196f3,#1976d2);
+      color: #fff; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+      font-weight: 600; transition: transform .08s ease, box-shadow .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(25,118,210,.25); }
+    .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    pre {
+      background: #f9fbff; border: 1px solid var(--border); padding: 12px;
+      border-radius: 12px; overflow: auto; max-height: 280px; color: var(--text);
+    }
+    .empty { border: 1px dashed var(--border); border-radius: 12px; padding: 16px; color: var(--muted); text-align: center; }
+    footer { text-align: center; color: var(--muted); padding: 16px; border-top: 1px solid var(--border); }
+    @media (max-width: 1100px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Recruitment Portal</div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/jobs.html">View Jobs</a>
+      <a href="/apply.html" style="color:#1976d2;border-color:#c4d7f2;background:#f0f6ff;">Apply for Job</a>
+      <a href="/my-applications.html">My Applications</a>
+      <a href="/register.html">Register Candidate</a>
+      <a href="/postjob.html">Post Job</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- LEFT: Lists -->
+    <section class="card">
+      <h2>Pick Candidate</h2>
+      <div class="muted" style="margin-bottom:8px;">(Role must include “CANDIDATE”)</div>
+      <div id="candidateList" class="list">
+        <div class="empty">Loading candidates…</div>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <h2>Pick Job</h2>
+      <div id="jobList" class="list">
+        <div class="empty">Loading jobs…</div>
+      </div>
+    </section>
+
+    <!-- CENTER: Apply form -->
+    <section class="card">
+      <div class="row">
+        <h2>Apply for a Job</h2>
+        <span class="pill" id="statusPill">Idle</span>
+      </div>
+      <form id="applyForm" class="form">
+        <div>
+			<label for="jobId">Job ID</label>
+            <input type="number" id="jobId" placeholder="Enter a job Id want to apply" required />
+        </div>
+        <div>
+          <label for="candidateId">Candidate ID</label>
+          <input type="number" id="candidateId" placeholder="Enter a candidate Id want to apply" required />
+        </div>
+        <div>
+          <label for="resumeFile">Resume (PDF)</label>
+          <input type="file" id="resumeFile" accept="application/pdf" required />
+        </div>
+        <button class="btn" type="submit">Apply</button>
+      </form>
+
+      <div style="height:14px"></div>
+
+      <div>
+        <h2>Response</h2>
+        <pre id="resultBox" class="muted">No submission yet.</pre>
+      </div>
+    </section>
+
+    <!-- RIGHT: Quick details of selected candidate/job -->
+    <aside class="card">
+      <h2>Selection Summary</h2>
+      <div id="summary">
+        <div class="empty">Choose a Candidate and a Job from the left lists.</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    © Mini Naukri / LinkedIn-style demo — simple UI wired to your Spring Boot APIs
+  </footer>
+
+  <script>
+    // ====== CONFIGURE THIS IF NEEDED ======
+    const API_BASE = "http://localhost:8081/api"; // change if your base path differs
+
+    // UI elements
+    const candidateListEl = document.getElementById("candidateList");
+    const jobListEl = document.getElementById("jobList");
+    const candidateIdInput = document.getElementById("candidateId");
+    const jobIdInput = document.getElementById("jobId");
+    const resumeInput = document.getElementById("resumeFile");
+    const resultBox = document.getElementById("resultBox");
+    const statusPill = document.getElementById("statusPill");
+    const summaryEl = document.getElementById("summary");
+
+    let selectedCandidate = null;
+    let selectedJob = null;
+
+    function setStatus(text, tone = "muted") {
+      statusPill.textContent = text;
+      statusPill.style.borderColor = "var(--border)";
+      if (tone === "ok") statusPill.style.color = "var(--ok)";
+      else if (tone === "err") statusPill.style.color = "var(--err)";
+      else statusPill.style.color = "var(--muted)";
+    }
+
+    function updateSummary() {
+      if (!selectedCandidate && !selectedJob) {
+        summaryEl.innerHTML = '<div class="empty">Choose a Candidate and a Job from the left lists.</div>';
+        return;
+      }
+      summaryEl.innerHTML = `
+        <div style="display:grid;gap:10px">
+          ${selectedCandidate ? `
+            <div class="item">
+              <strong>Candidate</strong><br/>
+              <small>ID: ${selectedCandidate.id}</small><br/>
+              <span>${selectedCandidate.username}</span><br/>
+              <small class="muted">${selectedCandidate.email}</small>
+            </div>` : ''
+          }
+          ${selectedJob ? `
+            <div class="item">
+              <strong>Job</strong><br/>
+              <small>ID: ${selectedJob.id}</small><br/>
+              <span>${selectedJob.title || '(Untitled)'}</span><br/>
+              <small class="muted">${selectedJob.description || ''}</small>
+            </div>` : ''
+          }
+        </div>
+      `;
+    }
+
+    async function loadCandidates() {
+      candidateListEl.innerHTML = '<div class="empty">Loading candidates…</div>';
+      try {
+        const res = await fetch(`${API_BASE}/users`);
+        if (!res.ok) throw new Error(`GET /users ${res.status}`);
+        const users = await res.json();
+
+        const candidates = users.filter(u =>
+          u.role && u.role.toUpperCase().includes("CANDIDATE")
+        );
+
+        if (!candidates.length) {
+          candidateListEl.innerHTML = '<div class="empty">No candidates found (ensure role is ROLE_CANDIDATE).</div>';
+          return;
+        }
+
+        candidateListEl.innerHTML = "";
+        candidates.forEach(u => {
+          const el = document.createElement("div");
+          el.className = "item";
+          el.innerHTML = `
+            <strong>${u.username}</strong><br/>
+            <small class="muted">${u.email}</small><br/>
+            <small>ID: ${u.id}</small>
+          `;
+          el.onclick = () => {
+            selectedCandidate = u;
+            candidateIdInput.value = u.id;
+            updateSummary();
+          };
+          candidateListEl.appendChild(el);
+        });
+      } catch (e) {
+        candidateListEl.innerHTML = `<div class="empty">Error loading candidates.<br/><small>${e.message}</small></div>`;
+      }
+    }
+
+    async function loadJobs() {
+      jobListEl.innerHTML = '<div class="empty">Loading jobs…</div>';
+      try {
+        const res = await fetch(`${API_BASE}/jobs`);
+        if (!res.ok) throw new Error(`GET /jobs ${res.status}`);
+        const jobs = await res.json();
+
+        if (!jobs.length) {
+          jobListEl.innerHTML = '<div class="empty">No jobs found. Create one first.</div>';
+          return;
+        }
+
+        jobListEl.innerHTML = "";
+        jobs.forEach(j => {
+          const el = document.createElement("div");
+          el.className = "item";
+          el.innerHTML = `
+            <strong>${j.title || '(Untitled)'}</strong><br/>
+            <small class="muted">${j.description || ''}</small><br/>
+            <small>ID: ${j.id}</small>
+          `;
+          el.onclick = () => {
+            selectedJob = j;
+            jobIdInput.value = j.id;
+            updateSummary();
+          };
+          jobListEl.appendChild(el);
+        });
+      } catch (e) {
+        jobListEl.innerHTML = `<div class="empty">Error loading jobs.<br/><small>${e.message}</small></div>`;
+      }
+    }
+
+    // Submit application
+    document.getElementById("applyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const jobId = jobIdInput.value.trim();
+      const candidateId = candidateIdInput.value.trim();
+      const file = resumeInput.files[0];
+
+      if (!jobId || !candidateId || !file) {
+        setStatus("Missing fields", "err");
+        resultBox.textContent = "Please select candidate, job, and upload a PDF resume.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      setStatus("Submitting...");
+      resultBox.textContent = "Submitting…";
+
+      try {
+        const res = await fetch(`${API_BASE}/applications/${jobId}/apply/${candidateId}`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          setStatus("Failed", "err");
+          resultBox.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+
+        setStatus("Success", "ok");
+        resultBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        setStatus("Error", "err");
+        resultBox.textContent = err.message;
+      }
+    });
+
+    // Init
+    loadCandidates();
+    loadJobs();
+  </script>
+</body>
+</html>

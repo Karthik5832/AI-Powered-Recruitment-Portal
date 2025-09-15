@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HR Applications - Recruitment Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9fafb;
+    }
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    nav {
+      background: #1e40af;
+      padding: 10px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      margin: 0 12px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 10px;
+    }
+    .app-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .app-card:hover {
+      transform: translateY(-3px);
+    }
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .ai-score {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .ai-high {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .ai-low {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .btn-row {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+    .btn-resume {
+      background: #2563eb;
+      color: white;
+    }
+    .btn-resume:hover {
+      background: #1e40af;
+    }
+    .btn-accept {
+      background: #16a34a;
+      color: white;
+    }
+    .btn-accept:hover {
+      background: #15803d;
+    }
+    .btn-reject {
+      background: #dc2626;
+      color: white;
+    }
+    .btn-reject:hover {
+      background: #b91c1c;
+    }
+    .message {
+      font-size: 14px;
+      margin-top: 8px;
+      font-style: italic;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+
+<header>HR Applications</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="jobs.html">Jobs</a>
+  <a href="candidates.html">Candidates</a>
+  <a href="hr-applications.html" style="text-decoration: underline;">Applications</a>
+</nav>
+
+<div class="container" id="applicationsContainer">
+  <p>Loading applications...</p>
+</div>
+
+<script>
+const API_BASE = "http://localhost:8081/api";
+
+async function loadApplications() {
+  const container = document.getElementById("applicationsContainer");
+  container.innerHTML = "<p>Loading applications...</p>";
+
+  try {
+    const res = await fetch(`${API_BASE}/applications`);
+    if (!res.ok) throw new Error("Failed to load applications");
+    const apps = await res.json();
+
+    if (!apps.length) {
+      container.innerHTML = "<p>No applications found.</p>";
+      return;
+    }
+
+    container.innerHTML = "";
+    apps.forEach(app => {
+      const card = document.createElement("div");
+      card.className = "app-card";
+
+      const aiScoreClass = app.aiScore >= 70 ? "ai-score ai-high" : "ai-score ai-low";
+      const matchMessage = app.aiScore >= 70
+        ? "✅ This application is a good match for the job!"
+        : "⚠️ This application does not strongly match.";
+
+      const resumeFile = app.resumePath.split(/[/\\]/).pop();
+      const resumeUrl = `${API_BASE}/applications/resumes/${encodeURIComponent(resumeFile)}`;
+
+      card.innerHTML = `
+        <div class="app-header">
+          <div>
+            <strong>Candidate ID:</strong> ${app.candidateId}<br>
+            <strong>Job ID:</strong> ${app.jobId}
+          </div>
+          <div class="${aiScoreClass}">AI Score: ${app.aiScore}</div>
+        </div>
+        <p class="message">${matchMessage}</p>
+        <div class="btn-row">
+          <a class="btn btn-resume" href="${resumeUrl}" target="_blank">View Resume</a>
+          <button class="btn btn-accept">Accept</button>
+          <button class="btn btn-reject">Reject</button>
+        </div>
+      `;
+
+      const acceptBtn = card.querySelector(".btn-accept");
+      const rejectBtn = card.querySelector(".btn-reject");
+
+      acceptBtn.addEventListener("click", async () => {
+        await fetch(`${API_BASE}/applications/${app.id}/accept`, { method: "PUT" });
+        alert(`✅ Application ${app.id} accepted!`);
+        loadApplications();
+      });
+
+      rejectBtn.addEventListener("click", async () => {
+        await fetch(`${API_BASE}/applications/${app.id}/reject`, { method: "PUT" });
+        alert(`❌ Application ${app.id} rejected!`);
+        loadApplications();
+      });
+
+      container.appendChild(card);
+    });
+
+  } catch (err) {
+    container.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+  }
+}
+
+loadApplications();
+</script>
+
+</body>
+</html>

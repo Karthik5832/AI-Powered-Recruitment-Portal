@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HR Dashboard - Applications</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6fb;
+    }
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    nav {
+      background: #1e40af;
+      padding: 12px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      margin: 0 14px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover { text-decoration: underline; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #2563eb;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    ul li {
+      padding: 10px;
+      border: 1px solid #ddd;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+    ul li:hover {
+      background: #e0ebff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    table th, table td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    table th {
+      background: #2563eb;
+      color: white;
+    }
+    .resume-link {
+      color: #1e40af;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .resume-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Recruitment Portal - HR Dashboard</h1>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="register.html">Register</a>
+  <a href="postjob.html">Post Job</a>
+  <a href="jobs.html">View Jobs</a>
+  <a href="apply.html">Apply</a>
+  <a href="applications.html">View Applications</a>
+  <a href="about.html">About Us</a>
+</nav>
+
+<div class="container">
+  <!-- Candidates -->
+  <section class="card">
+    <h2>Candidates</h2>
+    <ul id="candidateList">
+      <li>Loading candidates…</li>
+    </ul>
+  </section>
+
+  <!-- Jobs -->
+  <section class="card">
+    <h2>Jobs</h2>
+    <ul id="jobList">
+      <li>Loading jobs…</li>
+    </ul>
+  </section>
+
+  <!-- Applications -->
+  <section class="card">
+    <h2>Applications</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Job</th>
+          <th>Resume</th>
+          <th>AI Score</th>
+          <th>Applied At</th>
+        </tr>
+      </thead>
+      <tbody id="applicationTable">
+        <tr><td colspan="5">Select a job to view applications.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+const API_BASE = "http://localhost:8081/api";
+
+// Load candidates
+async function loadCandidates() {
+  const listEl = document.getElementById("candidateList");
+  listEl.innerHTML = "<li>Loading…</li>";
+  try {
+    const res = await fetch(`${API_BASE}/users`);
+    const users = await res.json();
+    listEl.innerHTML = "";
+    users.filter(u => u.role?.includes("CANDIDATE"))
+      .forEach(u => {
+        const li = document.createElement("li");
+        li.textContent = `${u.username} (${u.email}) [ID: ${u.id}]`;
+        listEl.appendChild(li);
+      });
+  } catch (err) {
+    listEl.innerHTML = `<li>Error: ${err.message}</li>`;
+  }
+}
+
+// Load jobs
+async function loadJobs() {
+  const listEl = document.getElementById("jobList");
+  listEl.innerHTML = "<li>Loading…</li>";
+  try {
+    const res = await fetch(`${API_BASE}/jobs`);
+    const jobs = await res.json();
+    listEl.innerHTML = "";
+    jobs.forEach(job => {
+      const li = document.createElement("li");
+      li.textContent = `${job.title} (ID: ${job.id})`;
+      li.onclick = () => loadApplications(job.id, job.title);
+      listEl.appendChild(li);
+    });
+  } catch (err) {
+    listEl.innerHTML = `<li>Error: ${err.message}</li>`;
+  }
+}
+
+// Load applications for a job
+async function loadApplications(jobId, jobTitle) {
+  const tableBody = document.getElementById("applicationTable");
+  tableBody.innerHTML = `<tr><td colspan="5">Loading applications for ${jobTitle}…</td></tr>`;
+  try {
+    const res = await fetch(`${API_BASE}/applications/jobs/${jobId}/applications`);
+    const apps = await res.json();
+    if (!apps.length) {
+      tableBody.innerHTML = `<tr><td colspan="5">No applications for ${jobTitle}.</td></tr>`;
+      return;
+    }
+    tableBody.innerHTML = "";
+    apps.forEach(app => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${app.candidateId}</td>
+        <td>${app.jobId}</td>
+        <td><a class="resume-link" href="${app.resumePath}" target="_blank">Resume</a></td>
+        <td>${app.aiScore ?? "N/A"}</td>
+        <td>${app.appliedAt ?? ""}</td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  } catch (err) {
+    tableBody.innerHTML = `<tr><td colspan="5">Error: ${err.message}</td></tr>`;
+  }
+}
+
+// Init
+loadCandidates();
+loadJobs();
+</script>
+
+</body>
+</html>
